@@ -1,0 +1,29 @@
+== TC1: Phòng Mai (id 3) tối đa 4 giờ
+POST phòng 3 2026-12-21 09:00-13:00 -> {"ok":true} [HTTP 201]
+POST phòng 3 2026-12-22 09:00-13:01 -> {"error":"Phòng Mai chỉ cho đặt tối đa 4 giờ mỗi lịch"} [HTTP 400]
+== TC2: Phòng Sen (id 1) / Phòng Trúc (id 2) tối đa 2 giờ
+POST phòng 1 2026-12-21 09:00-11:00 -> {"ok":true} [HTTP 201]
+POST phòng 1 2026-12-22 09:00-11:01 -> {"error":"Phòng Sen chỉ cho đặt tối đa 2 giờ mỗi lịch"} [HTTP 400]
+POST phòng 2 2026-12-21 09:00-11:00 -> {"ok":true} [HTTP 201]
+POST phòng 2 2026-12-22 09:00-11:01 -> {"error":"Phòng Trúc chỉ cho đặt tối đa 2 giờ mỗi lịch"} [HTTP 400]
+== TC3: tối thiểu 15 phút
+POST phòng 2 2026-12-23 09:00-09:15 -> {"ok":true} [HTTP 201]
+POST phòng 2 2026-12-24 09:00-09:14 -> {"error":"Mỗi lịch cần dài ít nhất 15 phút"} [HTTP 400]
+== TC4: đổi giờ lịch #1 (Phòng Sen, 09:00-10:00 ngày 14/12) thành 2 giờ 1 phút
+PATCH reschedule lịch #1 09:00-11:01 -> {"error":"Phòng Sen chỉ cho đặt tối đa 2 giờ mỗi lịch"} [HTTP 400]
+Lịch #1 sau khi bị từ chối:
+[
+  {
+    id: 1,
+    roomId: 1,
+    roomName: 'Phòng Sen',
+    owner: 'Nam',
+    title: 'Họp nhóm tuần',
+    date: '2026-12-14',
+    startTime: '09:00',
+    endTime: '10:00'
+  }
+]
+== Bổ sung: lịch dài sẵn có ở Phòng Mai đổi giờ vẫn theo giới hạn 4 giờ
+PATCH reschedule lịch #2 13:00-17:00 -> {"ok":true,"booking":{"id":8,"roomId":3,"roomName":"Phòng Mai","owner":"Nam","title":"Demo cho khách","date":"2026-12-15","startTime":"13:00","endTime":"17:00"}} [HTTP 200]
+PATCH reschedule lịch #4 08:00-12:01 -> {"error":"Phòng Mai chỉ cho đặt tối đa 4 giờ mỗi lịch"} [HTTP 400]
